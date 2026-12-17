@@ -36,7 +36,7 @@ async function addOwn(file) {
   const opened = await Own.openTheme(file), id = "own-" + opened.name, cells = await Own.openCells(opened, YARD), f = cells.arrow.frames[0], theme = { id, name: opened.name, own: true, color: E.mainColor(f) };
   cache.set(theme, cells); const old = $$("#packs button").find(b => b.dataset.id === id), b = old || document.createElement("button"), c = document.createElement("canvas"); c.width = c.height = 112; c.getContext("2d").putImageData(img(f), 0, 0);
   b.type = "button"; b.dataset.id = id; b.dataset.own = ""; b.tabIndex = -1; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); b.replaceChildren(c, opened.name); b.onclick = () => { wear(theme); history.replaceState(null, "", location.pathname); };
-  if (!old) $("#packs").append(b); $("#ownClear").hidden = false; return theme;
+  if (!old) $("#packs").insertBefore(b, $("#packs button:not([data-own])")); $("#ownClear").hidden = false; return theme;
 }
 $("#ownFile").onchange = async e => {
   const files = [...e.target.files], say = $("#ownMsg"), bad = []; let first = null, n = 0; say.textContent = "커서를 열고 있어요."; e.target.value = "";
