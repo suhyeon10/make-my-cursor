@@ -76,6 +76,10 @@ nav { display: flex; gap: var(--s3); } nav a { padding-block: var(--s1); }
 .btn:disabled { opacity: .55; cursor: progress; }
 .btn.quiet, .btn.other { background: var(--line); color: var(--ink); }
 
+.examples { padding-top: var(--s5); } .sub { margin-top: var(--s1); color: var(--soft); }
+.examples ul { display: grid; grid-template-columns: repeat(9, 1fr); gap: var(--s2) var(--s1); margin-top: var(--s3); list-style: none; }
+.examples li { display: grid; justify-items: center; align-content: start; text-align: center; font-size: 15px; line-height: 1.5; } .examples img { display: block; max-width: 100%; height: auto; margin-bottom: 4px; }
+.examples small, .examples li a { font-size: 13px; color: var(--soft); } .examples li a { padding-block: 4px; }
 .make, .install { padding-top: var(--s5); }
 .head p { max-width: 44em; margin-top: var(--s1); color: var(--soft); }
 form { margin-top: var(--s3); }
@@ -119,6 +123,7 @@ footer a { margin-right: var(--s3); } footer p + p { margin-top: var(--s1); }
   .pane { left: 24px; top: 208px; width: 180px; height: 136px; padding: 20px; font-size: 16px; }
   .sticker { left: auto; right: 8px; top: 216px; } .sticker canvas { width: 112px; height: 112px; }
   .zone.zoom { left: 24px; top: 424px; } .zone.wait { left: 144px; top: 424px; }
+  .examples ul { grid-template-columns: repeat(3, 1fr); }
   .drops, .two { grid-template-columns: 1fr; }
   .take .go, .result .go { width: 100%; } .take .btn, .result .btn { flex: 1 1 140px; }
 }
