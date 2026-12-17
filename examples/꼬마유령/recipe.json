@@ -1,0 +1,21 @@
+{
+  "name": "꼬마유령",
+  "color": "#9b86e0",
+  "art": {
+    "평소": { "src": "유령-평소.webp", "dot": "pixel", "size": 86, "move": "float" },
+    "인사": { "src": "유령-인사.webp", "dot": "pixel", "size": 86 },
+    "만세": { "src": "유령-만세.webp", "dot": "pixel", "size": 86, "move": "hop" },
+    "놀람": { "src": "유령-놀람.webp", "dot": "pixel", "size": 86 },
+    "잠": { "src": "유령-잠.webp", "dot": "pixel", "size": 86 },
+    "달": { "src": "달.png", "dot": "pixel", "size": 90, "move": "sway" },
+    "별": { "src": "별.png", "dot": "pixel", "size": 76, "move": "sparkle" }
+  },
+  "slots": {
+    "arrow": "평소", "text": "달", "link": "별",
+    "wait": "잠", "busy": "인사", "open_hand": "인사", "closed_hand": "만세",
+    "forbidden": "놀람", "copy": "만세", "alias": "인사", "cross": "평소",
+    "resize_h": "인사", "resize_v": "만세", "resize_d1": "평소", "resize_d2": "인사",
+    "zoom_in": "놀람", "zoom_out": "잠", "move": "만세",
+    "help": "놀람", "camera": "별", "plus": "별", "poof": "달", "text_v": "달"
+  }
+}
