@@ -10,6 +10,24 @@
 
 설치도 가입도 필요 없어요. 커서 아홉 종을 골라 받거나, 내 그림으로 만들어 **맥용·윈도우용** 파일로 받을 수 있어요. 그림은 브라우저 안에서만 처리하고 서버로 보내지 않아요.
 
+## 이런 커서도 만들어 봤어요
+
+혼자 쓰려고 만든 팬 커서 9종이에요. 평소, 글자, 링크마다 서로 다른 그림이 나와요.
+
+[![보기용 팬 커서 9종](docs/examples/all.gif)](https://suhyeon10.github.io/make-my-cursor/#demo-mew)
+
+[사이트에서 마우스로 써 보기](https://suhyeon10.github.io/make-my-cursor/#demo-mew)
+
+**보기용이라 커서 파일은 나눠 주지 않아요.** 캐릭터의 권리는 각 원작자에게 있고, 이 레포는 원작사와 관계가 없어요. 내려야 할 그림이 있으면 [알려 주세요](https://github.com/suhyeon10/make-my-cursor/issues).
+
+| 커서 | 원작 | 바탕이 된 팬 그림 |
+|---|---|---|
+| 뮤 앉기, 에몽가, 치라치노, 토게피 | 포켓몬스터 | |
+| 수호알 | 수호캐릭터! | |
+| 케로체리 | 카드캡터 체리 | [케로](https://petdex.dev/pets/kero) |
+| 시나모롤 | 산리오 | [시나모롤](https://petdex.dev/pets/cinnamonroll) |
+| 잠옷 짱구, 흰둥이 짱구 | 짱구는 못말려 | [잠옷 짱구](https://petdex.dev/pets/crayon-shin-chan), [짱구와 흰둥이](https://petdex.dev/pets/shinchanshiro) |
+
 ## AI 에이전트에게 시키기
 
 이렇게 말하면 끝이에요. 에이전트 스킬은 맥용 커서를 만들어요.
