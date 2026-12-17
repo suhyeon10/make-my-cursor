@@ -3,6 +3,7 @@ import { PACKS } from "./packs.js";
 import { packTheme, sprite } from "./sprite.js";
 import { ADS } from "./config.js";
 import * as Own from "./own.js";
+import { DEMOS } from "./demos.js";
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], calm = matchMedia("(prefers-reduced-motion: reduce)");
 const img = im => new ImageData(im.d, im.w, im.h), hex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
@@ -11,14 +12,28 @@ const frameAt = (c, t) => c.frames[calm.matches ? 0 : Math.floor(t / c.ms) % c.f
 const pause = () => new Promise(r => setTimeout(r, 30));
 
 // ── 지금 고른 커서 ─────────────────────────────
-let now = null, mine = null;                 // { theme, cells }
+let now = null, mine = null, asked = null;                 // { theme, cells }
 const YARD = ["arrow", "text", "link", "wait", "open_hand", "closed_hand", "forbidden", "resize_h", "zoom_in"], cache = new Map();
 function ready(theme) { if (!cache.has(theme)) cache.set(theme, E.build(theme, YARD)); return cache.get(theme); }
 function wear(theme) {
-  now = { theme, cells: ready(theme) };
+  asked = null; now = { theme, cells: ready(theme) };
   document.documentElement.style.setProperty("--pack", hex(theme.color)); $("#takeName").textContent = theme.name; $("#takeHint").textContent = isWin || isMac ? "" : "커서는 맥이나 윈도우 컴퓨터에 설치해요. 컴퓨터에서 이 페이지를 열어 받아 주세요.";
-  $("#take .go").hidden = !!theme.own; if (theme.own) $("#takeHint").textContent = "내 컴퓨터에서 연 커서예요. 이 브라우저에서만 보여요.";
+  $("#take .go").hidden = !!(theme.own || theme.demo); if (theme.demo) $("#takeHint").textContent = `${theme.origin} 캐릭터로 만든 보기용 팬 커서예요. 받으려면 보기용 표시가 없는 커서를 골라 주세요.`; if (theme.own) $("#takeHint").textContent = "내 컴퓨터에서 연 커서예요. 이 브라우저에서만 보여요.";
   $$("#packs button").forEach(b => { const on = b.dataset.id === theme.id; b.setAttribute("aria-checked", on); b.tabIndex = on || (theme.id === "mine" && b === b.parentNode.firstChild) ? 0 : -1; });
+}
+
+// ── 보기용 예시: 마당에서 써 볼 수만 있다 ──────────────────────
+async function openDemo(theme) {
+  if (cache.has(theme)) return theme; const i = new Image(); i.src = `examples/${theme.file}-try.webp`; await i.decode();
+  const c = document.createElement("canvas"); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext("2d", { willReadFrequently: true }), cols = c.width / 112; g.drawImage(i, 0, 0);
+  const all = Array.from({ length: cols * c.height / 112 }, (_, k) => ({ w: 112, h: 112, d: g.getImageData(k % cols * 112, Math.floor(k / cols) * 112, 112, 112).data }));
+  const cells = Object.fromEntries(Object.entries(theme.map).map(([s, [at, ms, hot]]) => [s, { frames: at.map(k => all[k]), ms, hot }])); theme.color = E.mainColor(cells.arrow.frames[0]); cache.set(theme, cells); return theme;
+}
+async function tryDemo(theme) { asked = theme; try { await openDemo(theme); if (asked === theme) { wear(theme); history.replaceState(null, "", "#" + theme.id); } } catch (e) { console.error(e); $("#takeHint").textContent = "예시를 불러오지 못했어요. 잠시 뒤에 다시 눌러 주세요."; } }
+const demos = DEMOS.map(d => ({ id: "demo-" + d.id, file: d.id, name: d.name, origin: d.origin, map: d.cells, demo: true }));
+for (const t of demos) {
+  const b = document.createElement("button"), i = new Image(112, 112), s = document.createElement("small"); i.src = `examples/${t.file}-still.webp`; i.alt = ""; s.textContent = "보기용";
+  b.type = "button"; b.dataset.id = t.id; b.dataset.demo = ""; b.setAttribute("role", "radio"); b.append(i, t.name, s); b.onclick = () => tryDemo(t); $("#packs").append(b);
 }
 
 // ── 고르기 ──────────────────────────────────
@@ -34,6 +49,7 @@ $("#packs").addEventListener("keydown", e => {
 // ── 내 컴퓨터의 커서 ─────────────────────────────
 async function addOwn(file) {
   const opened = await Own.openTheme(file), id = "own-" + opened.name, cells = await Own.openCells(opened, YARD), f = cells.arrow.frames[0], theme = { id, name: opened.name, own: true, color: E.mainColor(f) };
+  const same = demos.find(t => t.name === opened.name); if (same && await openDemo(same).then(t => { const d = cache.get(t).arrow.frames[0].d; return d.reduce((s, v, k) => s + Math.abs(v - f.d[k]), 0) / d.length < 4; }, () => false)) return same;   // 예시와 같은 커서는 한 번만 보여 준다
   cache.set(theme, cells); const old = $$("#packs button").find(b => b.dataset.id === id), b = old || document.createElement("button"), c = document.createElement("canvas"); c.width = c.height = 112; c.getContext("2d").putImageData(img(f), 0, 0);
   b.type = "button"; b.dataset.id = id; b.dataset.own = ""; b.tabIndex = -1; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); b.replaceChildren(c, opened.name); b.onclick = () => { wear(theme); history.replaceState(null, "", location.pathname); };
   if (!old) $("#packs").insertBefore(b, $("#packs button:not([data-own])")); $("#ownClear").hidden = false; return theme;
@@ -148,4 +164,4 @@ if (/^ca-pub-\d+$/.test(ADS.client)) {
   for (const el of $$("[data-ad]")) { const n = ADS.slots[el.dataset.ad]; if (!n) continue; el.hidden = false; el.innerHTML = `<ins class="adsbygoogle" style="display:block" data-ad-client="${ADS.client}" data-ad-slot="${n}" data-ad-format="auto" data-full-width-responsive="true"></ins>`; (window.adsbygoogle = window.adsbygoogle || []).push({}); }
 }
 
-wear(themes[location.hash.slice(1)] || themes.devil); place(Math.min(yard.clientWidth * .24, 250), 150); requestAnimationFrame(tick);
+const asks = demos.find(t => t.id === location.hash.slice(1)); wear(themes[location.hash.slice(1)] || themes.devil); if (asks) tryDemo(asks); place(Math.min(yard.clientWidth * .24, 250), 150); requestAnimationFrame(tick);
