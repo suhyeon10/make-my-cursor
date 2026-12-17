@@ -2,6 +2,7 @@ import * as E from "./engine.js";
 import { PACKS } from "./packs.js";
 import { packTheme, sprite } from "./sprite.js";
 import { ADS } from "./config.js";
+import * as Own from "./own.js";
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], calm = matchMedia("(prefers-reduced-motion: reduce)");
 const img = im => new ImageData(im.d, im.w, im.h), hex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
@@ -16,7 +17,8 @@ function ready(theme) { if (!cache.has(theme)) cache.set(theme, E.build(theme, Y
 function wear(theme) {
   now = { theme, cells: ready(theme) };
   document.documentElement.style.setProperty("--pack", hex(theme.color)); $("#takeName").textContent = theme.name; $("#takeHint").textContent = isWin || isMac ? "" : "커서는 맥이나 윈도우 컴퓨터에 설치해요. 컴퓨터에서 이 페이지를 열어 받아 주세요.";
-  $$("#packs button").forEach(b => { const on = b.dataset.id === theme.id; b.setAttribute("aria-checked", on); b.tabIndex = on || (!PACKS.some(p => p.id === theme.id) && b === b.parentNode.firstChild) ? 0 : -1; });
+  $("#take .go").hidden = !!theme.own; if (theme.own) $("#takeHint").textContent = "내 컴퓨터에서 연 커서예요. 이 브라우저에서만 보여요.";
+  $$("#packs button").forEach(b => { const on = b.dataset.id === theme.id; b.setAttribute("aria-checked", on); b.tabIndex = on || (theme.id === "mine" && b === b.parentNode.firstChild) ? 0 : -1; });
 }
 
 // ── 고르기 ──────────────────────────────────
@@ -28,6 +30,24 @@ for (const p of PACKS) {
 $("#packs").addEventListener("keydown", e => {
   const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = $$("#packs button"), i = l.indexOf(document.activeElement); const n = l[(i + d + l.length) % l.length]; n.click(); n.focus();
 });
+
+// ── 내 컴퓨터의 커서 ─────────────────────────────
+async function addOwn(file) {
+  const opened = await Own.openTheme(file), id = "own-" + opened.name, cells = await Own.openCells(opened, YARD), f = cells.arrow.frames[0], theme = { id, name: opened.name, own: true, color: E.mainColor(f) };
+  cache.set(theme, cells); const old = $$("#packs button").find(b => b.dataset.id === id), b = old || document.createElement("button"), c = document.createElement("canvas"); c.width = c.height = 112; c.getContext("2d").putImageData(img(f), 0, 0);
+  b.type = "button"; b.dataset.id = id; b.dataset.own = ""; b.tabIndex = -1; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); b.replaceChildren(c, opened.name); b.onclick = () => { wear(theme); history.replaceState(null, "", location.pathname); };
+  if (!old) $("#packs").append(b); $("#ownClear").hidden = false; return theme;
+}
+$("#ownFile").onchange = async e => {
+  const files = [...e.target.files], say = $("#ownMsg"), bad = []; let first = null, n = 0; say.textContent = "커서를 열고 있어요."; e.target.value = "";
+  for (const f of files) try { const t = await addOwn(f); first ||= t; n++; await Own.keep(f).catch(() => {}); } catch (x) { console.error(x); bad.push(x.message); }
+  if (first) wear(first); say.textContent = [n ? `${n}개를 열었어요. 이 브라우저에서만 보여요.` : "", ...bad].filter(Boolean).join(" ");
+};
+$("#ownClear").onclick = async () => {
+  await Own.forget().catch(() => {}); if (now.theme.own) wear(themes.devil);
+  $("#packs").replaceChildren(...$$("#packs button").filter(b => !("own" in b.dataset))); $("#ownClear").hidden = true; $("#ownMsg").textContent = "목록에서 치웠어요. 내 컴퓨터의 파일은 그대로 있어요.";
+};
+Own.kept().then(async l => { for (const f of l) await addOwn(f).catch(console.error); }).catch(() => {});
 
 // ── 마당 ───────────────────────────────────
 const yard = $("#yard"), follow = $("#follow"), fx = follow.getContext("2d"), sx = $("#sticker canvas").getContext("2d"); let slot = "arrow", held = null, at = [0, 0];
@@ -49,7 +69,7 @@ const cellViews = [];
 function tick(t) {
   if (now) {
     fx.putImageData(img(frameAt(now.cells[slot], t)), 0, 0);
-    const a = now.cells.closed_hand; sx.putImageData(img(frameAt(a, t)), 0, 0);
+    const a = now.cells.closed_hand || now.cells.arrow; sx.putImageData(img(frameAt(a, t)), 0, 0);
   }
   for (const [c, v] of cellViews) c.putImageData(img(frameAt(v, t)), 0, 0);
   requestAnimationFrame(tick);
