@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커서공방: 나만의 움직이는 도트 커서 만들기</title>
+<meta name="description" content="귀여운 도트 마우스 커서를 무료로 받거나, 내 그림으로 직접 만드세요. 맥과 윈도우에서 쓸 수 있어요. 가입 없이 바로.">
+<link rel="canonical" href="https://suhyeon10.github.io/make-my-cursor/">
+<meta property="og:title" content="커서공방: 나만의 커서를 만들자">
+<meta property="og:description" content="귀여운 도트 마우스 커서를 무료로 받거나, 내 그림으로 직접 만드세요.">
+<meta property="og:image" content="https://suhyeon10.github.io/make-my-cursor/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <a class="logo" href="./"><img src="icon.png" width="32" height="32" alt="">커서공방</a>
+  <nav aria-label="주요 메뉴"><a href="#make">직접 만들기</a><a href="#install">설치 방법</a></nav>
+</header>
+
+<main id="main">
+  <section class="pick" aria-labelledby="title">
+    <h1 id="title">나만의 커서를 만들자</h1>
+    <p class="lead">마음에 드는 커서를 골라 마당에서 써 보고, 무료로 받아 가세요. 가입은 없어요.</p>
+    <div class="packs" id="packs" role="radiogroup" aria-label="커서 고르기"></div>
+
+    <div class="yard" id="yard" data-slot="arrow">
+      <p class="note" data-slot="text">글자 위에 올려 보세요.<br>커서가 소품으로 바뀌어요.</p>
+      <button class="stone link" type="button" data-slot="link" id="hop">눌러 보기</button>
+      <div class="pane" id="pane"><span data-slot="text">창 크기를<br>바꿔 보세요</span><i data-slot="resize_h" id="grip" role="separator" aria-orientation="vertical" aria-label="창 너비"></i></div>
+      <div class="sticker" id="sticker" data-slot="open_hand"><canvas width="112" height="112" aria-hidden="true"></canvas><span>끌어 보세요</span></div>
+      <span class="stone off" data-slot="forbidden">못 누르는 버튼</span>
+      <span class="zone zoom" data-slot="zoom_in">돋보기</span>
+      <span class="zone wait" data-slot="wait">기다리는 중</span>
+      <canvas class="follow" id="follow" width="112" height="112" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="take" id="take">
+      <h2 id="takeName"></h2>
+      <div class="go"><button class="btn" type="button" data-get="mac">맥용 받기</button><button class="btn" type="button" data-get="win">윈도우용 받기</button></div>
+      <p class="hint" id="takeHint" role="status"></p>
+    </div>
+  </section>
+
+  <aside class="ad" data-ad="middle" hidden aria-label="광고"></aside>
+
+  <section class="make" id="make" aria-labelledby="makeTitle">
+    <div class="head">
+      <h2 id="makeTitle">내 그림으로 만들기</h2>
+      <p>그림 한 장이면 돼요. 배경을 지우고 도트로 찍어서 움직이게 해 드려요. 그림은 서버로 보내지 않고 이 브라우저 안에서만 처리해요.</p>
+    </div>
+    <form id="form" onsubmit="return false">
+      <div class="drops">
+        <label class="drop hero" data-part="hero"><input type="file" accept="image/*"><canvas width="160" height="160" hidden></canvas><b>주인공 그림 고르기</b><small>사진, 그림, 움직이는 GIF. 배경이 투명하거나 단색이면 가장 예뻐요.</small></label>
+        <div class="props">
+          <div class="prop"><label for="p1">글자 위에서 보일 소품</label><input id="p1" class="emoji" value="🌙" maxlength="8" autocomplete="off"><label class="mini" data-part="text"><input type="file" accept="image/*">그림으로 바꾸기</label></div>
+          <div class="prop"><label for="p2">링크 위에서 보일 소품</label><input id="p2" class="emoji" value="⭐" maxlength="8" autocomplete="off"><label class="mini" data-part="link"><input type="file" accept="image/*">그림으로 바꾸기</label></div>
+        </div>
+      </div>
+      <div class="knobs">
+        <label>이름<input id="name" value="내 커서" maxlength="20" autocomplete="off"></label>
+        <fieldset><legend>도트 굵기</legend><label><input type="radio" name="dot" value="fine" checked>고운 도트</label><label><input type="radio" name="dot" value="chunky">굵은 도트</label></fieldset>
+        <label>화살표 색<input id="tint" type="color" value="#9b86e0"></label>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+    <div class="result" id="result" hidden>
+      <ul id="cells"></ul>
+      <div class="go"><button class="btn quiet" type="button" id="tryMine">마당에서 써 보기</button><button class="btn" type="button" data-get="mac" data-mine>맥용 받기</button><button class="btn" type="button" data-get="win" data-mine>윈도우용 받기</button></div>
+    </div>
+    <p class="fine">직접 그렸거나 써도 된다고 허락받은 그림만 올려 주세요. 유명 캐릭터로 만든 커서는 나눠 주거나 팔면 안 돼요.</p>
+  </section>
+
+  <section class="install" id="install" aria-labelledby="installTitle">
+    <h2 id="installTitle">받은 커서 설치하기</h2>
+    <div class="two">
+      <article id="mac">
+        <h3>맥</h3>
+        <ol>
+          <li>무료 앱 <a href="https://github.com/writronic/MaCursor/releases/latest" rel="noopener">MaCursor</a>를 받아 응용 프로그램 폴더에 넣고 열어요.</li>
+          <li>받은 <b>.cursor</b> 파일을 MaCursor 창에 끌어다 놓아요.</li>
+          <li>목록에서 고르고 <b>Apply</b>를 눌러요.</li>
+        </ol>
+        <p>되돌리기: 메뉴에서 <b>File</b>을 열고 <b>Restore</b>를 골라요. macOS 13 이상에서 쓸 수 있어요.</p>
+      </article>
+      <article id="win">
+        <h3>윈도우</h3>
+        <ol>
+          <li>받은 파일의 압축을 풀어요.</li>
+          <li><b>install.inf</b>를 오른쪽 버튼으로 누르고 <b>설치</b>를 골라요. 윈도우 11에서는 <b>추가 옵션 표시</b>를 먼저 눌러요.</li>
+          <li>시작 메뉴에서 <b>마우스 포인터 모양 변경</b>을 찾아 열고, 구성표에서 커서 이름을 고른 뒤 확인을 눌러요.</li>
+        </ol>
+        <p>그림이 작아 보이면 설정의 접근성, 마우스 포인터 및 터치에서 크기를 3쯤으로 올려요. 되돌리려면 구성표에서 <b>Windows 기본값</b>을 골라요.</p>
+      </article>
+    </div>
+  </section>
+
+  <aside class="ad" data-ad="bottom" hidden aria-label="광고"></aside>
+</main>
+
+<footer>
+  <p>커서공방은 누구나 무료로 쓰는 개인 프로젝트예요. 여기 있는 캐릭터는 모두 직접 만들었고, 개인적으로 자유롭게 쓸 수 있어요.</p>
+  <p><a href="privacy.html">개인정보와 이용 안내</a><a href="https://github.com/suhyeon10/make-my-cursor" rel="noopener">만든 코드</a><a href="https://github.com/suhyeon10/make-my-cursor/issues" rel="noopener">문의와 신고</a></p>
+</footer>
+<noscript><p class="nojs">커서를 만들려면 자바스크립트를 켜 주세요.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
