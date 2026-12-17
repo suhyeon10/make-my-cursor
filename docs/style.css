@@ -36,7 +36,7 @@ nav { display: flex; gap: var(--s3); } nav a { padding-block: var(--s1); }
 .lead { max-width: 34em; margin-top: var(--s1); font-size: 18px; color: var(--soft); }
 .pick { padding-top: var(--s3); }
 
-.packs { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--s1); margin-top: var(--s3); }
+.packs { display: grid; grid-template-columns: repeat(9, 1fr); gap: var(--s1); margin-top: var(--s3); }
 .packs button { display: grid; justify-items: center; gap: 4px; padding: var(--s1) 0; border: 0; background: none; color: var(--ink); font: 500 14px/1.3 "Pretendard Variable", sans-serif; cursor: pointer; clip-path: var(--notch); }
 .packs canvas { width: 80px; height: 80px; image-rendering: pixelated; }
 .packs button:hover { background: var(--line); }
@@ -108,7 +108,7 @@ footer a { margin-right: var(--s3); } footer p + p { margin-top: var(--s1); }
 .doc { max-width: 46em; } .doc h2 { margin-top: var(--s4); font-size: 24px; } .doc p, .doc ul { margin-top: var(--s1); } .doc ul { padding-left: 1.2em; } .doc h1 { font-size: 36px; margin-top: var(--s3); }
 
 @media (max-width: 860px) {
-  .packs { grid-template-columns: repeat(4, 1fr); }
+  .packs { grid-template-columns: repeat(3, 1fr); }
   .yard { height: 560px; }
   .note { left: 24px; top: 32px; } .stone.link { left: 24px; top: 128px; } .stone.off { left: 160px; top: 128px; }
   .pane { left: 24px; top: 208px; width: 180px; height: 136px; padding: 20px; font-size: 16px; }

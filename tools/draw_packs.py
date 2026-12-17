@@ -95,6 +95,34 @@ def poses(kind):
         "sad": ([chibi(kind, "sad", 0, bob=i in (1, 2), mouth="sad", tear=i) for i in range(4)], 220, "float"),
         "sleep": ([zed(chibi(kind, "shut", low=9+(i in (1, 2)), mouth="none"), i, ink) for i in range(4)], 300, "float")}
 
+# ── 날개 달린 알 ──
+def egg(eyes="open", flap=0, open_=0, tilt=0, mouth="smile", tear=-1, low=0):
+    """얼굴이 있는 분홍 알. flap: 날개 높이, open_: 뚜껑이 들린 정도."""
+    ink, body, top, spot, wing, shade = map(C, ("6a2f66", "ffd9ea", "ffa9cf", "ff6fa8", "8f6ad8", "f2b3d2")); im, d = new()
+    if low < 5:
+        for s in (1, -1): X = lambda v: 20+s*v-(s < 0); f = flap*2; d.polygon([(X(8), 24), (X(18), 14+f), (X(17), 19+f), (X(19), 23+f), (X(15), 24+f), (X(15), 28+f), (X(9), 29)], fill=wing)
+    b, e = new(); e.ellipse((9, 5+low, 30, 38), fill=body); e.ellipse((8, 13+low, 31, 38), fill=body); e.arc((8, 13+low, 31, 38), 330, 80, fill=shade, width=2)
+    zig = [(x, 17+low+(2 if x // 3 % 2 else 0)) for x in range(0, 42, 3)]; cap, c = new(); c.ellipse((9, 5+low, 30, 38), fill=top); c.polygon(zig+[(41, 40), (0, 40)], fill=NO)
+    for x, y in ((14, 11), (23, 9)): c.rectangle((x, y+low, x+1, y+low), fill=spot); c.rectangle((x+3, y+low, x+4, y+low), fill=spot); c.rectangle((x, y+1+low, x+4, y+2+low), fill=spot); c.rectangle((x+1, y+3+low, x+3, y+3+low), fill=spot); c.point((x+2, y+4+low), fill=spot)
+    e.polygon(zig+[(41, 0), (0, 0)], fill=NO); im.alpha_composite(b)
+    if open_: g = ImageDraw.Draw(im); g.ellipse((12, 16+low, 27, 21+low), fill=C("fff2a8")); im.alpha_composite(b.crop((0, 20+low, 40, 40)), (0, 20+low)); im.alpha_composite(cap.crop((0, open_, 40, 40)), (0, 0))
+    else: im.alpha_composite(cap); z, zd = new(); zd.line(zig, fill=spot); full = Image.alpha_composite(b, cap); keep = new()[0]; keep.paste(z, (0, 0), full.getchannel("A")); im.alpha_composite(keep)
+    d = ImageDraw.Draw(im); y = 24+low//2
+    for x in (13, 23):
+        if eyes == "open": d.rectangle((x, y, x+3, y+4), fill=ink); d.rectangle((x+1, y+1, x+1, y+2), fill=W)
+        elif eyes == "shut": d.line((x, y+3, x+3, y+3), fill=ink)
+        elif eyes == "happy": d.line((x, y+3, x+1, y+2), fill=ink); d.line((x+2, y+2, x+3, y+3), fill=ink)
+        else: d.rectangle((x, y+1, x+3, y+4), fill=ink); d.rectangle((x+1, y+2, x+2, y+3), fill=W); d.line((x, y-1, x+3, y-1), fill=ink)
+    d.rectangle((11, y+6, 12, y+7), fill=spot); d.rectangle((27, y+6, 28, y+7), fill=spot)
+    if mouth == "open": d.rectangle((18, y+6, 21, y+8), fill=C("d9407c"))
+    elif mouth == "sad": d.line((19, y+6, 20, y+6), fill=ink); d.point([(18, y+7), (21, y+7)], fill=ink)
+    else: d.line((19, y+7, 20, y+7), fill=ink); d.point([(18, y+6), (21, y+6)], fill=ink)
+    if tear >= 0: [d.rectangle((x, y+6+tear, x+1, y+7+tear), fill=C("7cc8ff")) for x in (14, 24)]
+    if tilt: im = im.rotate(tilt, Image.NEAREST, center=(20, 37))
+    return edge(im, ink)
+egg_poses = {"idle": ([egg(flap=0), egg(flap=1), egg(flap=2), egg("shut", flap=1)], 220, "float"), "happy": ([egg("happy", f, o, mouth="open") for f, o in ((1, 0), (0, 2), (1, 4), (2, 2))], 170, "hop"),
+             "walk": ([egg(flap=i % 3, tilt=a) for i, a in enumerate((0, 8, 0, -8))], 180, "float"), "sad": ([egg("sad", 2, mouth="sad", tear=i) for i in range(4)], 220, "float"), "sleep": ([zed(egg("shut", low=8), i, C("6a2f66")) for i in range(4)], 300, "float")}
+
 # ── 소품 ──
 def item(f, w=32, h=32):
     im, d = new(w, h); ink = f(im, d); return edge(im, C(ink))
@@ -122,12 +150,15 @@ def key(im, d): d.ellipse((8, 2, 22, 15), fill=C("ff8ec2")); d.ellipse((12, 6, 1
 def can(im, d): d.rectangle((9, 11, 22, 26), fill=C("6fb7d9")); d.rectangle((9, 11, 22, 13), fill=C("4f97bd")); d.line((8, 21, 3, 11), fill=C("6fb7d9"), width=3); d.rectangle((1, 8, 6, 11), fill=C("4f97bd")); d.arc((18, 10, 29, 23), 270, 90, fill=C("4f97bd"), width=2); d.rectangle((11, 16, 12, 22), fill=C("c8ebf8")); return "28506b"
 def flower(im, d): d.line((15, 16, 15, 29), fill=C("62b04e"), width=2); d.ellipse((16, 21, 23, 26), fill=C("84cf68")); [d.ellipse((x-4, y-4, x+4, y+4), fill=C("ff9f6e")) for x, y in ((15, 5), (21, 9), (19, 15), (11, 15), (9, 9))]; d.ellipse((11, 7, 19, 14), fill=C("ffe07a")); return "5c4326"
 
+def lock(im, d): d.arc((8, 2, 21, 20), 180, 360, fill=C("b89af0"), width=3); d.rectangle((8, 10, 10, 14), fill=C("b89af0")); d.rectangle((19, 10, 21, 14), fill=C("b89af0")); d.rounded_rectangle((4, 13, 25, 28), 4, fill=C("ffb3d3")); d.rectangle((6, 15, 7, 18), fill=W); d.ellipse((11, 17, 14, 20), fill=C("ff4f93")); d.ellipse((15, 17, 18, 20), fill=C("ff4f93")); d.polygon([(11, 19), (18, 19), (15, 24), (14, 24)], fill=C("ff4f93")); return "6a2f66"
+def wand(im, d): d.line((6, 28, 17, 14), fill=C("b89af0"), width=3); d.polygon([(19, 1), (21, 7), (28, 8), (23, 12), (25, 19), (19, 15), (13, 19), (15, 12), (10, 8), (17, 7)], fill=C("ffd75e")); d.rectangle((18, 7, 19, 9), fill=W); d.ellipse((4, 26, 8, 30), fill=C("ff8ec2")); return "6a2f66"
+
 S = importlib.util.spec_from_file_location("ghost", f"{ROOT}/examples/꼬마유령/draw.py"); G = importlib.util.module_from_spec(S); S.loader.exec_module(G)
 ghost = {"idle": ([G.ghost(wave=0), G.ghost(wave=1), G.ghost(wave=2), G.ghost("shut", wave=3)], 220, "float"), "happy": ([G.ghost("happy", a, i, "open") for i, a in enumerate((6, 8, 9, 8))], 170, "hop"), "walk": ([G.ghost("happy", a, i) for i, a in enumerate((0, 4, 5, 4))], 180, "float"),
          "sad": ([G.ghost("wide", 0, i, "open", True) for i in range(4)], 220, "float"), "sleep": ([G.sleepy(k) for k in range(4)], 260, "float")}
 PACKS = [  # 아이디, 이름, 화살표 색, 그림, 글자 소품, 링크 소품
  ("ghost", "꼬마유령", "9b86e0", ghost, G.moon(), G.star()), ("cat", "치즈냥", "ff9838", poses("cat"), item(fish), item(yarn)), ("bunny", "찹쌀토끼", "ff8fab", poses("bunny"), item(carrot), item(berry)),
- ("devil", "분홍악마", "ff5fa8", poses("devil"), item(key), item(heart)), ("frog", "연못개굴", "62bb4c", poses("frog"), item(umbrella), item(lotus)), ("penguin", "얼음펭귄", "4f86e0", poses("penguin"), item(popsicle), item(flake)),
+ ("devil", "분홍악마", "ff5fa8", poses("devil"), item(key), item(heart)), ("egg", "날개알", "f56fa8", egg_poses, item(lock), item(wand)), ("frog", "연못개굴", "62bb4c", poses("frog"), item(umbrella), item(lotus)), ("penguin", "얼음펭귄", "4f86e0", poses("penguin"), item(popsicle), item(flake)),
  ("bear", "식빵곰", "c9803f", poses("bear"), item(bread), item(honey)), ("sprout", "새싹이", "7ab84c", poses("sprout"), item(can), item(flower))]
 
 def pack_frames(fr, ms, move, k=2):
